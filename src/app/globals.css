@@ -1,26 +1,70 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-maroon: #6e0f1f;
+  --color-maroon-deep: #3a0710;
+  --color-wine: #240509;
+  --color-gold: #c9a24a;
+  --color-gold-soft: #e7c873;
+  --color-saffron: #f2c230;
+  --color-ivory: #faf6ef;
+  --color-ink: #171214;
+  --font-display: "Anton", "Impact", sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-script: "Great Vibes", cursive;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html { background: #fff; color: var(--color-ink); }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+::selection { background: var(--color-maroon); color: var(--color-gold-soft); }
+
+.text-gradient-silk {
+  background: linear-gradient(90deg, #6e0f1f 0%, #a3372a 45%, #d9a548 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.text-gradient-gold {
+  background: linear-gradient(100deg, #b8862b, #f1d48a 45%, #b8862b 70%, #e8c46c);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* marquees */
+.marquee { display: flex; width: max-content; animation: marquee var(--dur, 40s) linear infinite; }
+.marquee.reverse { animation-direction: reverse; }
+.marquee-pause:hover .marquee { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee-y { display: flex; flex-direction: column; animation: marquee-y var(--dur, 30s) linear infinite; }
+.marquee-y.reverse { animation-direction: reverse; }
+@keyframes marquee-y { to { transform: translateY(-50%); } }
+
+.mask-fade-x { mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.mask-fade-y { mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent); }
+
+/* temple arch shape: see <SvgDefs/> (#gopuram clipPath) */
+.arch-round { border-radius: 999px 999px 18px 18px; }
+
+.kenburns { animation: kenburns 9s ease-out both; }
+@keyframes kenburns { from { transform: scale(1.18) translate3d(1.5%, 1%, 0); } to { transform: scale(1.02) translate3d(0, 0, 0); } }
+
+.grain::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee, .marquee-y, .kenburns, .text-gradient-gold { animation: none !important; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+/* Opening silk curtain: only the store film shows behind the drape — nav, captions,
+   badges and the progress rail stay hidden until the curtain has gone, then fade in. */
+[data-chrome] { transition: opacity 0.7s ease, visibility 0.7s; }
+.intro-on [data-chrome] { opacity: 0 !important; visibility: hidden; pointer-events: none; }

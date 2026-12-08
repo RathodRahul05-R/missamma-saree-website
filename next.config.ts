@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
+const isStatic = process.env.STATIC_EXPORT === "1";
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  ...(isStatic ? { output: "export" as const, assetPrefix: "./", trailingSlash: true } : {}),
+  images: isStatic ? { unoptimized: true } : { formats: ["image/avif", "image/webp"] },
   turbopack: {
     rules: {
       "*.css": {
